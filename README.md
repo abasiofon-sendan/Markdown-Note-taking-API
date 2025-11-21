@@ -1,55 +1,143 @@
-# 📝 Secure Markdown Note-taking API
-## Project Overview
-This is the backend API for a robust note-taking application, built using Django and Django Rest Framework (DRF). The core functionality revolves around securely storing user notes written in Markdown format, converting them instantly to HTML for efficient consumption, and handling secure file attachments.
+# Markdown Note-taking API
 
-This project was developed to demonstrate advanced DRF skills, particularly in file management, data serialization customization, and third-party service integration (like grammar checking).
+Lightweight Django backend for storing notes written in Markdown, rendering them to HTML, and attaching files.
+
+**Repository:** `Markdown-Note-taking-API`
+
+**Key points:**
+- Stores notes with `title`, `markdown_content`, `html_content`, and optional `attachment`.
+- Uses Django (and typically Django REST Framework) to expose CRUD endpoints for notes.
+- Attachments are saved to `attachments/` (see `attachment` field on the `Notes` model).
 
 ## Features
-Markdown to HTML Conversion: Automatically converts markdown_content to html_content on save/update, improving read performance.
 
-Secure File Uploads: Supports file attachments via multipart/form-data requests, integrated directly into the Note resource.
+- Markdown -> HTML rendering on save
+- File attachments for notes (stored under `attachments/`)
+- Simple, RESTful endpoints for creating, reading, updating and deleting notes
 
-Storage Safety: Implements a strategy (e.g., UUID-based renaming) to prevent filename collisions and secure uploaded assets.
+## Tech stack
 
-Grammar Checking Endpoint: A custom endpoint for performing grammar and spell checks on the note's content (requires integration with a third-party service like LanguageTool).
+- Python 3.x
+- Django
+- (Optional) Django REST Framework for API views/serializers
 
-Dedicated Rendering: A specific endpoint to retrieve only the pre-rendered HTML content for quick display on client applications.
+## Quickstart (Development)
 
+Prerequisites:
 
+- Python 3.8+ installed
+- `pip` available
 
-# Getting Started
+1. Clone the repo
 
-## Clone the repository
-git clone [YOUR-REPO-URL]
-cd [YOUR-PROJECT-DIRECTORY]
+```bash
+git clone <your-repo-url>
+cd "Markdown-Note-taking-API"
+```
 
-# Create and activate the virtual environment
+2. Create and activate a virtual environment
+
+```bash
 python -m venv .venv
-source .venv/bin/activate  # On Windows, use: .venv\Scripts\activate
+source .venv/bin/activate
+```
 
-# Install dependencies
+3. Install dependencies
+
+```bash
 pip install -r requirements.txt
+```
 
-# 3. Database Setup
-## Run migrations to create the necessary database schema:
+4. Configure database and run migrations
 
+```bash
 python manage.py makemigrations
 python manage.py migrate
+```
 
+5. Run the development server
 
-# 4. Running the Server
-## Start the Django development server:
-
+```bash
 python manage.py runserver
+```
 
-# 📎 API Endpoints
-## All endpoints are prefixed with /api/ (or whatever you configured in your urls.py).
+Open `http://127.0.0.1:8000/` (or your configured host/port).
 
+## Simple API overview
 
-/notes/	POST	Create a new Note. Accepts markdown_content and optional attachment (as multipart/form-data).
-/notes/	GET	Retrieve a list of all Notes.
-/notes/{id}/	GET	Retrieve a specific Note (including markdown_content and html_content).
-/notes/{id}/render/	GET	Custom: Retrieve only the pre-generated html_content for immediate display.
-/notes/{id}/grammar_check/	POST	Custom: Checks the grammar of the note's content and returns suggestions.
-/notes/{id}/	PUT/PATCH	Update an existing Note.
-/notes/{id}/	DELETE	Delete a Note.
+This project exposes RESTful endpoints to manage notes. By default there is no authentication configured in this repository; add auth as needed.
+
+- List notes: `GET /notes/`
+- Create note: `POST /notes/` (accepts JSON or `multipart/form-data` for file uploads)
+- Retrieve note: `GET /notes/{id}/`
+- Update note: `PUT/PATCH /notes/{id}/`
+- Delete note: `DELETE /notes/{id}/`
+- (Optional) Render-only endpoint: `GET /notes/{id}/render/` — returns the `html_content` only
+
+Note model fields (from `Note/models.py`):
+
+- `title` (string)
+- `markdown_content` (text)
+- `html_content` (text)
+- `attachment` (file, optional)
+
+### Example: list notes
+
+```bash
+curl -s http://127.0.0.1:8000/notes/ | jq
+```
+
+### Example: create note (JSON)
+
+```bash
+curl -X POST http://127.0.0.1:8000/notes/ \
+	-H "Content-Type: application/json" \
+	-d '{"title":"My Note","markdown_content":"# Hello\nSome **markdown** content."}'
+```
+
+### Example: create note with attachment (multipart)
+
+```bash
+curl -X POST http://127.0.0.1:8000/notes/ \
+	-F "title=Note with file" \
+	-F "markdown_content=Some markdown here" \
+	-F "attachment=@/path/to/file.png"
+```
+
+### Example: retrieve rendered HTML only
+
+```bash
+curl http://127.0.0.1:8000/notes/1/render/
+```
+
+## Development notes
+
+- Attachments are saved in the `attachments/` directory in the project root (see `MEDIA_ROOT` in settings). Adjust `MEDIA_ROOT`/`MEDIA_URL` for production.
+- If you add authentication, protect endpoints and attachments appropriately.
+- Consider adding pagination and filtering for `GET /notes/` if you expect many notes.
+
+## Tests
+
+If the project contains tests, run them with:
+
+```bash
+python manage.py test
+```
+
+## Contributing
+
+Contributions are welcome. Typical workflow:
+
+1. Fork the repository
+2. Create a feature branch
+3. Add tests for new behavior
+4. Open a pull request with a clear description
+
+## License
+
+This repository does not include a license file by default. Add a `LICENSE` file if you intend to make this project public under a specific license.
+
+## Questions / Contact
+
+Open an issue in this repository or contact the maintainer for help.
+
